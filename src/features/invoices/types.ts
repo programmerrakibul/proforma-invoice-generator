@@ -1,5 +1,6 @@
 import type { InvoiceCurrency } from "@/config/bank-accounts";
 import type { InvoiceGoodsDetail } from "@/data/goods";
+import { CompanyDocument } from "@/types/database";
 
 export interface InvoiceLineItemView {
   id: string;
@@ -30,14 +31,6 @@ export interface InvoiceDocumentLineItem {
   fabricLineItems: InvoiceDocumentFabricLineItem[];
 }
 
-export interface InvoiceDocumentSeller {
-  companyName: string;
-  address: string;
-  corporateOffice: string;
-  contactNumber: string;
-  email: string;
-}
-
 export interface InvoiceDocumentBuyer {
   name: string;
   address: string;
@@ -63,7 +56,7 @@ export interface InvoiceDocumentData {
   issueDateLabel: string;
   deliveryDateLabel: string;
   currency: InvoiceCurrency;
-  seller: InvoiceDocumentSeller;
+  seller: Omit<CompanyDocument, "singletonKey" | "_id">;
   buyer: InvoiceDocumentBuyer;
   lineItems: InvoiceDocumentLineItem[];
   totalAmount: number;

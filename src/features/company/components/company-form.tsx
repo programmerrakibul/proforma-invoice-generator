@@ -14,6 +14,7 @@ import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { CompanyDocument } from "@/lib/db/models";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { upsertCompanyProfileAction } from "../actions/upsert-company";
@@ -21,21 +22,19 @@ import {
   UpdateCompanyProfileInput,
   updateCompanyProfileSchema,
 } from "../validation";
-import { useRouter } from "next/navigation";
 
 interface CompanyFormProps {
   profileData: CompanyDocument;
 }
 
 const CompanyForm = ({ profileData }: CompanyFormProps) => {
-  const router = useRouter()
-
-  console.log(profileData)
+  const router = useRouter();
 
   const {
     handleSubmit,
     control,
     formState: { isSubmitting },
+    reset,
   } = useForm({
     resolver: zodResolver(updateCompanyProfileSchema),
     defaultValues: profileData,
@@ -43,13 +42,15 @@ const CompanyForm = ({ profileData }: CompanyFormProps) => {
 
   const onSubmit = async (data: UpdateCompanyProfileInput) => {
     try {
-      const res = await upsertCompanyProfileAction(data);
-
-      console.log(res);
+      const res = await upsertCompanyProfileAction(
+        data,
+        profileData._id?.toString(),
+      );
 
       if (!res.ok) throw res.message;
 
-      router.refresh()
+      router.refresh();
+      reset(profileData);
       toast(res.message || "Company Profile data updated successfully");
     } catch (error: unknown) {
       toast((error as Error).message || " Company Profile update failed");
@@ -75,11 +76,17 @@ const CompanyForm = ({ profileData }: CompanyFormProps) => {
                 >
                   Name *
                 </FieldLabel>
-                <Input {...field} id={field.name} disabled={isSubmitting} />
+                <Input
+                  {...field}
+                  id={field.name}
+                  placeholder="e.g. M.M Fabrics"
+                  disabled={isSubmitting}
+                />
                 <FieldError>{fieldState.error?.message}</FieldError>
               </Field>
             )}
           />
+
           <Controller
             name="email"
             control={control}
@@ -94,11 +101,17 @@ const CompanyForm = ({ profileData }: CompanyFormProps) => {
                 >
                   Email *
                 </FieldLabel>
-                <Input {...field} id={field.name} disabled={isSubmitting} />
+                <Input
+                  {...field}
+                  placeholder="e.g. jewel@mmfabrics-bd.com"
+                  id={field.name}
+                  disabled={isSubmitting}
+                />
                 <FieldError>{fieldState.error?.message}</FieldError>
               </Field>
             )}
           />
+
           <Controller
             name="contactNumber"
             control={control}
@@ -113,7 +126,12 @@ const CompanyForm = ({ profileData }: CompanyFormProps) => {
                 >
                   Contact Number *
                 </FieldLabel>
-                <Input {...field} id={field.name} disabled={isSubmitting} />
+                <Input
+                  {...field}
+                  placeholder="e.g. 01777589989"
+                  id={field.name}
+                  disabled={isSubmitting}
+                />
                 <FieldError>{fieldState.error?.message}</FieldError>
               </Field>
             )}
@@ -142,6 +160,7 @@ const CompanyForm = ({ profileData }: CompanyFormProps) => {
                 </FieldLabel>
                 <Textarea
                   {...field}
+                  placeholder="e.g. 291, Subhan Super Market, Birampur, Madhobdi, Narsingdi"
                   id={field.name}
                   rows={4}
                   disabled={isSubmitting}
@@ -167,6 +186,7 @@ const CompanyForm = ({ profileData }: CompanyFormProps) => {
                 </FieldLabel>
                 <Textarea
                   {...field}
+                  placeholder="e.g. House-16#B6, Road-16, Sector-13, Uttara, Dhaka-1230, Bangladesh"
                   id={field.name}
                   rows={4}
                   disabled={isSubmitting}
@@ -182,7 +202,7 @@ const CompanyForm = ({ profileData }: CompanyFormProps) => {
 
       <div className="flex items-center justify-end">
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Submitting..." : "Save Changes"}
+          {isSubmitting ? "Saving..." : "Save Changes"}
         </Button>
       </div>
     </form>

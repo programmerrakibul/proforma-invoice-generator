@@ -1,5 +1,6 @@
 "use server";
 
+import { isInvoiceCurrency } from "@/config/bank-accounts";
 import { generateInvoicePdfBuffer } from "@/features/invoices/pdf/generate-invoice-pdf";
 import {
   createInvoiceSchema,
@@ -11,12 +12,11 @@ import {
   toInvoiceDocumentInput,
 } from "@/features/invoices/utils/build-invoice-document";
 import { requireUser } from "@/lib/auth/require-user";
-import { InvoiceModel } from "@/lib/db/models";
+import { CompanyDocument, InvoiceModel } from "@/lib/db/models";
 import { connectToDatabase } from "@/lib/db/mongoose";
-import { isInvoiceCurrency } from "@/config/bank-accounts";
-import mongoose from "mongoose";
 import type { ActionResult } from "@/lib/validations/action-result";
 import { zodErrorToActionResult } from "@/lib/validations/action-result";
+import mongoose from "mongoose";
 import { revalidatePath } from "next/cache";
 import { ZodError } from "zod";
 
@@ -27,6 +27,7 @@ function toSafeFileName(piNumber: string): string {
 
 export async function exportInvoicePdfAction(
   input: InvoiceFormValues,
+  seller: Omit<CompanyDocument, "singletonKey" | "_id">,
   invoiceId?: string,
 ): Promise<
   ActionResult<{
@@ -40,7 +41,7 @@ export async function exportInvoicePdfAction(
     const user = await requireUser();
     const validated = createInvoiceSchema.parse(input);
     const documentData = buildInvoiceDocument(
-      toInvoiceDocumentInput(validated),
+      toInvoiceDocumentInput({ ...validated, seller }),
     );
     const pdfBuffer = await generateInvoicePdfBuffer(documentData);
     const fileName = `${toSafeFileName(documentData.piNumber)}.pdf`;

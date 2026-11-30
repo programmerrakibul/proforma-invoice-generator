@@ -58,6 +58,7 @@ export async function createInvoiceAction(
 
   try {
     const user = await requireUser();
+
     const savedInvoiceId = await persistInvoice(
       user.id,
       parsed.data,

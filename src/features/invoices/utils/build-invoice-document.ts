@@ -8,17 +8,17 @@ import type {
   InvoiceDocumentData,
   InvoiceDocumentNotes,
   InvoiceDocumentNotesInput,
-  InvoiceDocumentSeller,
   LegacyInvoiceDocumentNotes,
 } from "@/features/invoices/types";
 import { numberToWords } from "@/features/invoices/utils/number-to-words";
+import { CompanyDocument } from "@/types/database";
 
 export interface InvoiceDocumentInput {
   piNumber?: string;
   issueDate?: string;
   deliveryDate?: string | Date;
   currency?: InvoiceCurrency;
-  seller?: Partial<InvoiceDocumentData["seller"]>;
+  seller: Omit<CompanyDocument, "singletonKey" | "_id">;
   buyer?: Partial<InvoiceDocumentData["buyer"]>;
   hsoCode?: string;
   notes?: InvoiceDocumentNotesInput | LegacyInvoiceDocumentNotes;
@@ -45,7 +45,9 @@ export interface InvoiceDocumentInput {
   totalQuantity?: number;
 }
 
-export const DEFAULT_SELLER: InvoiceDocumentSeller = { ...companyProfile };
+export const DEFAULT_SELLER: Omit<CompanyDocument, "singletonKey" | "_id"> = {
+  ...companyProfile,
+};
 
 export const DEFAULT_TERMS: string[] = defaultTermsAndConditions;
 
@@ -169,7 +171,7 @@ export function buildInvoiceDocument(
     deliveryDateLabel: formatInvoiceDate(input.deliveryDate),
     hsoCode: input.hsoCode ?? "—",
     currency: input.currency ?? "USD",
-    seller: { ...DEFAULT_SELLER, ...input.seller },
+    seller: input.seller,
     buyer: {
       name: input.buyer?.name ?? buyerProfile.name,
       address: input.buyer?.address ?? buyerProfile.address,
