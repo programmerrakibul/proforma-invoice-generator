@@ -14,16 +14,7 @@ import { useSession } from "@/lib/auth-client";
 import { ArrowUpRight, Menu } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-
-const NAVIGATION = [
-  { href: "/dashboard/invoices", label: "Invoice List", authenticated: true },
-  {
-    href: "/dashboard/invoices/new",
-    label: "Create Invoice",
-    authenticated: true,
-  },
-  { href: "/dashboard/customers", label: "Customers", authenticated: true },
-];
+import { NAVIGATION } from "./app-sidebar";
 
 export function MobileNavigation() {
   const { data } = useSession();
@@ -54,18 +45,16 @@ export function MobileNavigation() {
           </SheetDescription>
         </SheetHeader>
         <nav className="flex flex-col gap-1 p-3" aria-label="Mobile navigation">
-          {NAVIGATION.filter((item) => !item.authenticated || user).map(
-            (item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {item.label}
-              </Link>
-            ),
-          )}
+          {NAVIGATION.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setOpen(false)}
+              className="rounded-lg px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {item.label}
+            </Link>
+          ))}
         </nav>
         <div className="mt-auto border-t border-border p-4">
           {!user ? (
