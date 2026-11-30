@@ -4,7 +4,12 @@ import { Button } from "@/components/ui/button";
 import { setIsSidebarOpen } from "@/features/invoices/store/invoice-ui.slice";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { RootState } from "@/store/index";
-import { FileText, LayoutDashboard, Users } from "lucide-react";
+import {
+  BuildingComplexIcon,
+  FileText,
+  LayoutDashboard,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
@@ -21,6 +26,11 @@ const NAVIGATION = [
     icon: LayoutDashboard,
   },
   { href: "/dashboard/customers", label: "Customers", icon: Users },
+  {
+    href: "/dashboard/company-profile",
+    label: "Company Profile",
+    icon: BuildingComplexIcon,
+  },
 ];
 
 export function AppSidebar() {

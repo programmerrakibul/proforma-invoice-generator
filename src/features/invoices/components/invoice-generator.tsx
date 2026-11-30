@@ -13,6 +13,7 @@ import {
   toInvoiceDocumentInput,
 } from "@/features/invoices/utils/build-invoice-document";
 import { downloadPdfFromBase64 } from "@/features/invoices/utils/download-pdf";
+import { CompanyDocument } from "@/types/database";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { DownloadIcon, SaveIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -40,11 +41,13 @@ export type InvoiceGeneratorProps =
       customers: TCustomers;
       piNumber: string;
       update: false;
+      company: CompanyDocument;
     }
   | {
       customers: TCustomers;
       update: true;
       invoice: TInvoice;
+      company: CompanyDocument;
     };
 
 const buildDefaultInvoiceValues = (
@@ -86,7 +89,7 @@ const buildDefaultInvoiceValues = (
 };
 
 export function InvoiceGenerator(props: InvoiceGeneratorProps) {
-  const { customers, update } = props;
+  const { customers, update, company } = props;
   const router = useRouter();
   const methods = useForm<InvoiceFormValues, undefined, CreateInvoiceInput>({
     resolver: zodResolver(createInvoiceSchema),
@@ -104,8 +107,11 @@ export function InvoiceGenerator(props: InvoiceGeneratorProps) {
   const watchedValues = useWatch({ control });
 
   const previewData = useMemo(
-    () => buildInvoiceDocument(toInvoiceDocumentInput(watchedValues)),
-    [watchedValues],
+    () =>
+      buildInvoiceDocument(
+        toInvoiceDocumentInput({ ...watchedValues, seller: company }),
+      ),
+    [watchedValues, company],
   );
 
   const [saveStatus, setSaveStatus] = useState<
@@ -172,6 +178,7 @@ export function InvoiceGenerator(props: InvoiceGeneratorProps) {
     try {
       const result = await exportInvoicePdfAction(
         getValues(),
+        company,
         persistedInvoiceId,
       );
 

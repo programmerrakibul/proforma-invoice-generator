@@ -11,11 +11,13 @@ import {
   ActionResult,
   zodErrorToActionResult,
 } from "@/lib/validations/action-result";
+import { ObjectId } from "mongodb";
 import { revalidateTag } from "next/cache";
 import { updateCompanyProfileSchema } from "../validation";
 
 export const upsertCompanyProfileAction = async (
   payload: unknown,
+  companyId?: string,
 ): Promise<ActionResult<CompanyDocument>> => {
   const sanitizedPayload = updateCompanyProfileSchema.safeParse(payload);
 
@@ -26,22 +28,23 @@ export const upsertCompanyProfileAction = async (
     );
   }
 
-  console.log(sanitizedPayload);
-
   try {
     await connectToDatabase();
     await requireUser();
 
     const updated = await CompanyModel.findOneAndUpdate(
-      { singletonKey: COMPANY_SINGLETON_KEY },
       {
-        $set: sanitizedPayload,
+        singletonKey: COMPANY_SINGLETON_KEY,
+        ...(companyId && { _id: new ObjectId(companyId) }),
+      },
+      {
+        $set: sanitizedPayload.data,
         $setOnInsert: { singletonKey: COMPANY_SINGLETON_KEY },
       },
       {
         upsert: true,
         runValidators: true,
-        new: true,
+        returnDocument: "after",
       },
     )
       .lean<CompanyDocument>()
@@ -50,6 +53,8 @@ export const upsertCompanyProfileAction = async (
     if (!updated) {
       throw new Error("Failed to save company profile");
     }
+
+    console.log(updated);
 
     revalidateTag("COMPANY_PROFILE", { expire: 60 });
 

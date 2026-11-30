@@ -9,8 +9,10 @@ export function getModel<T>(
   schema: mongoose.Schema<T>,
 ): mongoose.Model<T> {
   const existing = mongoose.models[name];
+
   if (existing) {
     return existing as mongoose.Model<T>;
   }
+
   return mongoose.model<T>(name, schema);
 }

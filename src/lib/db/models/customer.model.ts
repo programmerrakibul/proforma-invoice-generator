@@ -11,6 +11,7 @@ const customerSchema = new mongoose.Schema(
   },
   { timestamps: true, collection: "customer" },
 );
+
 customerSchema.set("toJSON", { virtuals: true, versionKey: false });
 customerSchema.set("toObject", { virtuals: true, versionKey: false });
 

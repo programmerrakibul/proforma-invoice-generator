@@ -1,4 +1,5 @@
 import Container from "@/components/shared/container";
+import { getCompanyProfileAction } from "@/features/company/actions/get-company";
 import { getCustomersForInvoiceAction } from "@/features/customers/actions/customer-actions";
 import { getInvoiceByIdAction } from "@/features/invoices/actions/get-invoice-by-id";
 import { InvoiceGenerator } from "@/features/invoices/components/invoice-generator";
@@ -16,9 +17,10 @@ export type TInvoice = Required<
 
 const UpdateInvoicePage = async ({ params }: UpdateInvoicePageProps) => {
   const { invoiceId } = await params;
-  const [data, result] = await Promise.all([
+  const [data, result, companyData] = await Promise.all([
     getInvoiceByIdAction(invoiceId),
     getCustomersForInvoiceAction(),
+    getCompanyProfileAction(),
   ]);
 
   if (!data.ok) {
@@ -45,6 +47,7 @@ const UpdateInvoicePage = async ({ params }: UpdateInvoicePageProps) => {
             update={true}
             customers={result.ok ? result.data : []}
             invoice={data.data as TInvoice}
+            company={companyData}
           />
         </div>
       </Container>

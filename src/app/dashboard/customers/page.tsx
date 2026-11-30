@@ -1,3 +1,4 @@
+import Container from "@/components/shared/container";
 import { listCustomersAction } from "@/features/customers/actions/customer-actions";
 import { CustomerList } from "@/features/customers/components/customer-list";
 import {
@@ -36,14 +37,16 @@ export default async function CustomersPage({
 
   return (
     <section className="min-w-0 p-4 sm:p-6 lg:p-10">
-      {result.ok ? (
-        <CustomerList customers={result.data} query={query} />
-      ) : (
-        <>
-          <h1 className="mb-6 text-3xl font-semibold">Customers</h1>
-          <p role="alert">{result.message}</p>
-        </>
-      )}
+      <Container>
+        {result.ok ? (
+          <CustomerList customers={result.data} query={query} />
+        ) : (
+          <>
+            <h1 className="mb-6 text-3xl font-semibold">Customers</h1>
+            <p role="alert">{result.message}</p>
+          </>
+        )}
+      </Container>
     </section>
   );
 }

@@ -1,12 +1,14 @@
 import Container from "@/components/shared/container";
+import { getCompanyProfileAction } from "@/features/company/actions/get-company";
 import { getCustomersForInvoiceAction } from "@/features/customers/actions/customer-actions";
 import { getNextPiNumber } from "@/features/invoices/actions/create-invoice";
 import { InvoiceGenerator } from "@/features/invoices/components/invoice-generator";
 
 export default async function NewInvoicePage() {
-  const [result, piNumber] = await Promise.all([
+  const [result, piNumber, companyData] = await Promise.all([
     getCustomersForInvoiceAction(),
     getNextPiNumber(),
+    getCompanyProfileAction(),
   ]);
 
   return (
@@ -28,6 +30,7 @@ export default async function NewInvoicePage() {
             update={false}
             customers={result.ok ? result.data : []}
             piNumber={piNumber}
+            company={companyData}
           />
         </div>
       </Container>
