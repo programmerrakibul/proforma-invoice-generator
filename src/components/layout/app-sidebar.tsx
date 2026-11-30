@@ -14,7 +14,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 
-const NAVIGATION = [
+export const NAVIGATION = [
   {
     href: "/dashboard/invoices",
     label: "Invoices",
