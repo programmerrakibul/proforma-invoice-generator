@@ -10,6 +10,7 @@ import {
 import { signIn } from "@/lib/auth-client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, LoaderCircle } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
@@ -100,6 +101,15 @@ export function LoginForm({
         error={errors.password?.message}
         {...register("password")}
       />
+
+      <div className="flex items-center justify-end">
+        <Link
+          href={"/reset-password"}
+          className="text-blue-400 hover:text-blue-500 hover:underline transition-all text-xs"
+        >
+          Forgotten Password?
+        </Link>
+      </div>
 
       <Button
         type="submit"

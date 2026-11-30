@@ -1,6 +1,7 @@
+import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/ui/password-input";
 import type { InputHTMLAttributes } from "react";
 
 interface AuthFieldProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -15,7 +16,11 @@ export function AuthField({ id, label, error, ...inputProps }: AuthFieldProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={id} className="text-sm font-medium">
+      <Label
+        data-invalid={Boolean(error)}
+        htmlFor={id}
+        className="text-sm font-medium"
+      >
         {label}
       </Label>
       {inputProps.type === "password" ? (
@@ -36,11 +41,9 @@ export function AuthField({ id, label, error, ...inputProps }: AuthFieldProps) {
           {...inputProps}
         />
       )}
-      {error ? (
-        <p id={`${id}-error`} className="text-xs text-destructive">
-          {error}
-        </p>
-      ) : null}
+      <FieldError id={`${id}-error`} className="text-xs text-destructive">
+        {error}
+      </FieldError>
     </div>
   );
 }

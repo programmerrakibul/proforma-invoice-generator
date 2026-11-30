@@ -1,11 +1,4 @@
-import {
-  ArrowLeft,
-  Check,
-  FileText,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
-import Link from "next/link";
+import { Check, FileText, ShieldCheck, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 
 interface AuthPageProps {
@@ -71,12 +64,6 @@ export function AuthPage({
         </section>
 
         <section className="mx-auto w-full max-w-md animate-in fade-in slide-in-from-bottom-2 duration-500">
-          <Link
-            href="/"
-            className="mb-7 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <ArrowLeft className="size-4" /> Back
-          </Link>
           <div className="mb-8">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
               {eyebrow}
